@@ -1,0 +1,78 @@
+.home-section {
+  padding: 20px;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+.text {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.form-role {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.form-role input,
+.form-role select,
+.form-role button {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.form-role button {
+  background: #4caf50;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.form-role button:hover {
+  background: #45a049;
+}
+
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.styled-table th, .styled-table td {
+  padding: 12px;
+  border: 1px solid #ddd;
+  text-align: center;
+}
+
+.styled-table th {
+  background: #4caf50;
+  color: white;
+}
+
+.styled-table tr:nth-child(even) {
+  background: #f2f2f2;
+}
+
+.styled-table button {
+  padding: 6px 10px;
+  margin: 0 2px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.styled-table .btn-edit {
+  background: #2196f3;
+  color: white;
+}
+
+.styled-table .btn-delete {
+  background: #f44336;
+  color: white;
+}

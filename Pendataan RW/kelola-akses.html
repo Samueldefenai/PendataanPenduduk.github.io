@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kelola Hak Akses</title>
+  <link rel="stylesheet" href="styles/dashboard.css" />
+  <link rel="stylesheet" href="styles/kelola-akses.css" />
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="sidebar open" id="sidebar">
+    <div class="logo-details">
+      <i class='bx bx-menu' id="btn"></i>
+    </div>
+    <ul class="nav-list">
+      <li><a href="dashboard.html"><i class='bx bx-grid-alt'></i><span class="links_name">Dashboard</span></a></li>
+      <li><a href="data-penduduk.html"><i class='bx bx-user'></i><span class="links_name">Data Penduduk</span></a></li>
+      <li class="submenu-toggle">
+        <a href="#"><i class='bx bx-folder'></i><span class="links_name">Kelola Penduduk</span><i class='bx bx-chevron-down dropdown-icon'></i></a>
+        <ul class="submenu">
+          <li><a href="kelola-data.html">Kelola Data</a></li>
+          <li><a href="pencatatan-kematian.html">Pencatatan Kematian</a></li>
+          <li><a href="pencatatan-kelahiran.html">Pencatatan Kelahiran</a></li>
+        </ul>
+      </li>
+      <li><a href="rekapsulasi.html"><i class='bx bx-pie-chart-alt'></i><span class="links_name">Rekapsulasi</span></a></li>
+      <li><a href="kelola-akses.html" class="active"><i class='bx bx-shield-quarter'></i><span class="links_name">Kelola Akses</span></a></li>
+      <li><a href="about-system.html"><i class='bx bx-info-circle'></i><span class="links_name">About System</span></a></li>
+      <li><a href="index.html"><i class='bx bx-log-out'></i><span class="links_name">Keluar</span></a></li>
+    </ul>
+  </div>
+
+  
+  <section class="home-section">
+    <div class="text">Kelola Hak Akses Pengguna</div>
+
+    <form id="formRole" class="form-role">
+      <input type="hidden" id="id">
+      <input type="email" id="email" placeholder="Email Pengguna" required>
+      <select id="role" required>
+        <option value="">-- Pilih Role --</option>
+        <option value="admin">Admin</option>
+        <option value="rw">RW</option>
+        <option value="rt">RT</option>
+        <option value="staff">Staff</option>
+      </select>
+      <input type="text" id="rt" placeholder="RT (Kosongkan jika bukan RT)">
+      <button type="submit">Simpan</button>
+    </form>
+
+    <table id="tableRole" class="styled-table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Role</th>
+          <th>RT</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="scripts/firebase-config.js"></script>
+  <script src="scripts/role-redirect.js"></script>
+  <script src="scripts/sidebar.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <script src="scripts/firebase-aes.js"></script>
+  <script src="scripts/kelola-akses.js"></script>
+
+  <footer style="text-align: center; font-size: 12px; padding: 20px 0; color: #888;">
+    &copy; 2025 Sistem Informasi Pendataan Warga RW 01. Parid Hadiansyah | 21552011116.
+  </footer>
+</body>
+</html>

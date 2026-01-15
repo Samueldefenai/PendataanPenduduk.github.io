@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rekapsulasi Data</title>
+  <link rel="stylesheet" href="styles/dashboard.css" />
+  <link rel="stylesheet" href="styles/rekapsulasi.css" />
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+  <div class="sidebar open" id="sidebar">
+    <div class="logo-details">
+      <i class='bx bx-menu' id="btn"></i>
+    </div>
+    <ul class="nav-list">
+      <li><a href="dashboard.html"><i class='bx bx-grid-alt'></i><span class="links_name">Dashboard</span></a></li>
+      <li><a href="data-penduduk.html"><i class='bx bx-user'></i><span class="links_name">Data Penduduk</span></a></li>
+      <li class="submenu-toggle">
+        <a href="#"><i class='bx bx-folder'></i><span class="links_name">Kelola Penduduk</span><i class='bx bx-chevron-down dropdown-icon'></i></a>
+        <ul class="submenu">
+          <li><a href="kelola-data.html">Kelola Data</a></li>
+          <li><a href="pencatatan-kematian.html">Pencatatan Kematian</a></li>
+          <li><a href="pencatatan-kelahiran.html">Pencatatan Kelahiran</a></li>
+        </ul>
+      </li>
+      <li><a href="rekapsulasi.html"><i class='bx bx-pie-chart-alt'></i><span class="links_name">Rekapsulasi</span></a></li>
+      <li><a href="kelola-akses.html"><i class='bx bx-shield-quarter'></i><span class="links_name">Kelola Akses</span></a></li>
+      <li><a href="about-system.html"><i class='bx bx-info-circle'></i><span class="links_name">About System</span></a></li>
+      <li><a href="index.html"><i class='bx bx-log-out'></i><span class="links_name">Keluar</span></a></li>
+    </ul>
+  </div>
+
+  
+  <section class="home-section">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <h1><i class='bx bx-pie-chart-alt'></i> Dashboard Rekapsulasi</h1>
+        <p class="header-subtitle">Analisis dan statistik data penduduk RW 01</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-export" id="exportPDF">
+          <i class='bx bx-download'></i> Export PDF
+        </button>
+        <button class="btn btn-refresh" id="refreshData">
+          <i class='bx bx-refresh'></i> Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card total-penduduk">
+        <div class="stat-icon">
+          <i class='bx bx-group'></i>
+        </div>
+        <div class="stat-content">
+          <h3 id="totalPenduduk">-</h3>
+          <p>Total Penduduk</p>
+          <span class="stat-change" id="pendudukChange">Loading...</span>
+        </div>
+      </div>
+      
+      <div class="stat-card total-pria">
+        <div class="stat-icon">
+          <i class='bx bx-male'></i>
+        </div>
+        <div class="stat-content">
+          <h3 id="totalPria">-</h3>
+          <p>Laki-laki</p>
+          <span class="stat-percentage" id="priaPercentage">-</span>
+        </div>
+      </div>
+      
+      <div class="stat-card total-wanita">
+        <div class="stat-icon">
+          <i class='bx bx-female'></i>
+        </div>
+        <div class="stat-content">
+          <h3 id="totalWanita">-</h3>
+          <p>Perempuan</p>
+          <span class="stat-percentage" id="wanitaPercentage">-</span>
+        </div>
+      </div>
+      
+      <div class="stat-card total-rt">
+        <div class="stat-icon">
+          <i class='bx bx-home'></i>
+        </div>
+        <div class="stat-content">
+          <h3 id="totalRT">-</h3>
+          <p>Total RT</p>
+          <span class="stat-change" id="rtChange">Aktif</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="filter-section">
+      <div class="filter-card">
+        <h4><i class='bx bx-filter'></i> Filter & Analisis</h4>
+        <div class="filter-options">
+          <div class="filter-group">
+            <label>Jenis Analisis:</label>
+            <div class="radio-group">
+              <input type="radio" name="rekap" id="rekapWilayah" value="wilayah" checked>
+              <label for="rekapWilayah"><i class='bx bx-map'></i> Per Wilayah (RT)</label>
+              
+              <input type="radio" name="rekap" id="rekapStatus" value="status">
+              <label for="rekapStatus"><i class='bx bx-check-circle'></i> Status Penduduk</label>
+              
+              <input type="radio" name="rekap" id="rekapUmur" value="umur">
+              <label for="rekapUmur"><i class='bx bx-time'></i> Kelompok Umur</label>
+              
+              <input type="radio" name="rekap" id="rekapGender" value="gender">
+              <label for="rekapGender"><i class='bx bx-male-female'></i> Jenis Kelamin</label>
+            </div>
+          </div>
+          
+          <div class="filter-group">
+            <label>Tipe Visualisasi:</label>
+            <select id="chartType" class="form-select">
+              <option value="bar">Bar Chart</option>
+              <option value="pie">Pie Chart</option>
+              <option value="doughnut">Doughnut Chart</option>
+              <option value="line">Line Chart</option>
+            </select>
+          </div>
+        </div>
+        
+        <button class="btn btn-analyze" id="prosesRekap">
+          <i class='bx bx-play'></i> Analisis Data
+        </button>
+      </div>
+    </div>
+
+    <!-- Charts and Data Section -->
+    <div class="content-grid">
+      <!-- Chart Section -->
+      <div class="chart-section">
+        <div class="chart-card">
+          <div class="chart-header">
+            <h4 id="chartTitle">Grafik Analisis Data</h4>
+            <div class="chart-controls">
+              <button class="btn-icon" id="fullscreenChart" title="Fullscreen">
+                <i class='bx bx-fullscreen'></i>
+              </button>
+              <button class="btn-icon" id="downloadChart" title="Download Chart">
+                <i class='bx bx-download'></i>
+              </button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="rekapChart"></canvas>
+            <div class="chart-loading" id="chartLoading">
+              <i class='bx bx-loader-alt bx-spin'></i>
+              <p>Memuat grafik...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Table Section -->
+      <div class="table-section">
+        <div class="table-card">
+          <div class="table-header">
+            <h4><i class='bx bx-table'></i> Detail Data</h4>
+            <div class="table-controls">
+              <input type="text" id="searchTable" placeholder="Cari data..." class="search-input">
+              <button class="btn-icon" id="sortTable" title="Sort Data">
+                <i class='bx bx-sort'></i>
+              </button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table" id="tabelRekap">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kriteria</th>
+                  <th>Jumlah</th>
+                  <th>Persentase</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="no-data">
+                  <td colspan="4">
+                    <i class='bx bx-info-circle'></i>
+                    Pilih jenis analisis dan klik "Analisis Data" untuk melihat hasil
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="summary-section" id="summarySection" style="display: none;">
+      <div class="summary-card">
+        <h4><i class='bx bx-chart'></i> Ringkasan Analisis</h4>
+        <div class="summary-content" id="summaryContent">
+          <!-- Summary will be generated here -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="scripts/firebase-config.js"></script>
+  <script src="scripts/sidebar.js"></script>
+  <script src="scripts/rekapsulasi.js"></script>
+
+  <footer style="text-align: center; font-size: 12px; padding: 20px 0; color: #888;">
+    &copy; 2025 Sistem Informasi Pendataan Warga RW 01. Parid Hadiansyah | 21552011116.
+  </footer>
+</body>
+</html>

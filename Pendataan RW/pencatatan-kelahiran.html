@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pencatatan Kelahiran</title>
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <link rel="stylesheet" href="styles/pencatatan-kelahiran.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+  <div class="sidebar open" id="sidebar">
+    <div class="logo-details">
+      <i class='bx bx-menu' id="btn"></i>
+    </div>
+    <ul class="nav-list">
+      <li><a href="dashboard.html"><i class='bx bx-grid-alt'></i><span class="links_name">Dashboard</span></a></li>
+      <li><a href="data-penduduk.html"><i class='bx bx-user'></i><span class="links_name">Data Penduduk</span></a></li>
+      <li class="submenu-toggle">
+        <a href="#"><i class='bx bx-folder'></i><span class="links_name">Kelola Penduduk</span><i class='bx bx-chevron-down dropdown-icon'></i></a>
+        <ul class="submenu">
+          <li><a href="kelola-data.html">Kelola Data</a></li>
+          <li><a href="pencatatan-kematian.html">Pencatatan Kematian</a></li>
+          <li><a href="pencatatan-kelahiran.html">Pencatatan Kelahiran</a></li>
+        </ul>
+      </li>
+      <li><a href="rekapsulasi.html"><i class='bx bx-pie-chart-alt'></i><span class="links_name">Rekapsulasi</span></a></li>
+      <li><a href="kelola-akses.html"><i class='bx bx-shield-quarter'></i><span class="links_name">Kelola Akses</span></a></li>
+      <li><a href="about-system.html"><i class='bx bx-info-circle'></i><span class="links_name">About System</span></a></li>
+      <li><a href="index.html"><i class='bx bx-log-out'></i><span class="links_name">Keluar</span></a></li>
+    </ul>
+  </div>
+
+  
+  <section class="home-section">
+    <div class="text">Data Kelahiran</div>
+    <table id="tabelKelahiran" class="display">
+      <thead>
+  <tr>
+    <th>No</th>
+    <th>Nama</th>
+    <th>Tanggal Lahir</th>
+    <th>Jenis Kelamin</th>
+    <th>Kepala Keluarga</th>
+    <th>Aksi</th>
+  </tr>
+</thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+ 
+  <a href="tambah-kelahiran.html" class="btn-floating">
+    <i class='bx bx-plus'></i>
+  </a>
+
+  
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="scripts/firebase-config.js"></script>
+  <script src="scripts/sidebar.js"></script>
+  <script type="module" src="scripts/pencatatan-kelahiran.js"></script>
+
+  <footer style="text-align: center; font-size: 12px; padding: 20px 0; color: #888;">
+    &copy; 2025 Sistem Informasi Pendataan Warga RW 01. Parid Hadiansyah | 21552011116.
+  </footer>
+</body>
+</html>

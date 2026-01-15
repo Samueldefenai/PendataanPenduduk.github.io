@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Data Kelahiran</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f9fc;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 20px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background: #007bff;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .back {
+      display: inline-block;
+      margin-top: 15px;
+      text-decoration: none;
+      color: #007bff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Edit Data Kelahiran</h2>
+    <form id="formKelahiran">
+      <input type="hidden" id="id">
+      
+      <label>Nama Bayi</label>
+      <input type="text" id="nama" required>
+
+      <label>Tanggal Lahir</label>
+      <input type="date" id="tanggalLahir" required>
+
+      <label>Jenis Kelamin</label>
+      <select id="jenisKelamin" required>
+        <option value="">-- Pilih --</option>
+        <option value="Laki-laki">Laki-laki</option>
+        <option value="Wanita">Wanita</option>
+      </select>
+
+      <label>Keluarga (KK)</label>
+      <input type="text" id="keluarga" required>
+
+      <button type="submit">Update</button>
+    </form>
+    <a href="pencatatan-kelahiran.html" class="back">⬅ Kembali</a>
+  </div>
+
+  
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="scripts/firebase-config.js"></script>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const id = urlParams.get("id");
+
+    const form = document.getElementById("formKelahiran");
+
+    
+    firebase.database().ref("kelahiran/" + id).once("value").then(snapshot => {
+      const data = snapshot.val();
+      if (data) {
+        document.getElementById("id").value = id;
+        document.getElementById("nama").value = data.nama;
+        document.getElementById("tanggalLahir").value = data.tanggalLahir;
+        document.getElementById("jenisKelamin").value = data.jenisKelamin;
+        document.getElementById("keluarga").value = data.keluarga;
+      }
+    });
+
+    
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const updated = {
+        nama: document.getElementById("nama").value,
+        tanggalLahir: document.getElementById("tanggalLahir").value,
+        jenisKelamin: document.getElementById("jenisKelamin").value,
+        keluarga: document.getElementById("keluarga").value,
+      };
+
+      firebase.database().ref("kelahiran/" + id).update(updated)
+        .then(() => {
+          alert("✅ Data berhasil diperbarui!");
+          window.location.href = "pencatatan-kelahiran.html";
+        })
+        .catch(err => alert("❌ Error: " + err.message));
+    });
+  </script>
+</body>
+</html>

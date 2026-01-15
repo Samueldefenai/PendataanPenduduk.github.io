@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Data Kematian</title>
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+  <style>
+    .form-container {
+      max-width: 500px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .form-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .form-container label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .form-container input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 18px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      transition: border-color 0.3s;
+    }
+
+    .form-container input:focus {
+      border-color: #3498db;
+      outline: none;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-save, .btn-cancel {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-save {
+      background: #27ae60;
+      color: #fff;
+    }
+
+    .btn-save:hover {
+      background: #1e8449;
+    }
+
+    .btn-cancel {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    .btn-cancel:hover {
+      background: #c0392b;
+    }
+  </style>
+</head>
+
+<body>
+  
+  
+  <section class="home-section">
+    <div class="form-container">
+      <h2>Edit Data Kematian</h2>
+      <form id="formEditKematian">
+        <input type="hidden" id="id">
+
+        <label for="nama">Nama</label>
+        <input type="text" id="nama" readonly>
+
+        <label for="tanggalKematian">Tanggal Kematian</label>
+        <input type="date" id="tanggalKematian" required>
+
+        <label for="penyebabKematian">Penyebab Kematian</label>
+        <input type="text" id="penyebabKematian" placeholder="Contoh: Sakit, Kecelakaan, dll" required>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-save"><i class='bx bx-save'></i> Simpan</button>
+          <a href="pencatatan-kematian.html" class="btn-cancel"><i class='bx bx-x'></i> Batal</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="scripts/firebase-config.js"></script>
+  <script src="scripts/sidebar.js"></script>
+  <script>
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const id = urlParams.get('id');
+
+    if (!id) {
+      alert("❌ ID data tidak ditemukan!");
+      window.location.href = "pencatatan-kematian.html";
+    }
+
+    const form = document.getElementById("formEditKematian");
+    const namaField = document.getElementById("nama");
+    const tanggalField = document.getElementById("tanggalKematian");
+    const penyebabField = document.getElementById("penyebabKematian");
+
+    
+    firebase.database().ref("penduduk/" + id).once("value").then(snapshot => {
+      const data = snapshot.val();
+      if (!data) {
+        alert("❌ Data tidak ditemukan!");
+        window.location.href = "pencatatan-kematian.html";
+        return;
+      }
+
+      document.getElementById("id").value = id;
+      namaField.value = data.nama || "";
+      tanggalField.value = data.tanggalKematian || "";
+      penyebabField.value = data.penyebabKematian || "";
+    });
+
+    
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const updatedData = {
+        status: "Meninggal",
+        tanggalKematian: tanggalField.value,
+        penyebabKematian: penyebabField.value
+      };
+
+      firebase.database().ref("penduduk/" + id).update(updatedData)
+        .then(() => {
+          alert("✅ Data kematian berhasil diperbarui");
+          window.location.href = "pencatatan-kematian.html";
+        })
+        .catch(err => {
+          console.error(err);
+          alert("❌ Gagal memperbarui data");
+        });
+    });
+  </script>
+
+  <footer style="text-align: center; font-size: 12px; padding: 20px 0; color: #888;">
+    &copy; 2025 Sistem Informasi Pendataan Warga RW 01. Parid Hadiansyah | 21552011116.
+  </footer>
+</body>
+</html>

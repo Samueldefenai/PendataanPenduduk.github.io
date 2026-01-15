@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+  <meta name="theme-color" content="#0d47a1">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles/dashboard.css" />
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet' />
+</head>
+<body>
+  <div class="sidebar open" id="sidebar">
+    <div class="logo-details">
+      <i class='bx bx-menu' id="btn"></i>
+    </div>
+    <ul class="nav-list">
+      <li><a href="dashboard.html"><i class='bx bx-grid-alt'></i><span class="links_name">Dashboard</span></a></li>
+      <li><a href="data-penduduk.html"><i class='bx bx-user'></i><span class="links_name">Data Penduduk</span></a></li>
+      <li class="submenu-toggle">
+        <a href="#"><i class='bx bx-folder'></i><span class="links_name">Kelola Penduduk</span><i class='bx bx-chevron-down dropdown-icon'></i></a>
+        <ul class="submenu">
+          <li><a href="kelola-data.html">Kelola Data</a></li>
+          <li><a href="pencatatan-kematian.html">Pencatatan Kematian</a></li>
+          <li><a href="pencatatan-kelahiran.html">Pencatatan Kelahiran</a></li>
+        </ul>
+      </li>
+      <li><a href="rekapsulasi.html"><i class='bx bx-pie-chart-alt'></i><span class="links_name">Rekapsulasi</span></a></li>
+      <li><a href="kelola-akses.html"><i class='bx bx-shield-quarter'></i><span class="links_name">Kelola Akses</span></a></li>
+      <li><a href="about-system.html"><i class='bx bx-info-circle'></i><span class="links_name">About System</span></a></li>
+      <li><a href="index.html"><i class='bx bx-log-out'></i><span class="links_name">Keluar</span></a></li>
+    </ul>
+  </div>
+
+  <section class="home-section">
+    <div class="dashboard-header">
+      <div>
+        <h1><i class='bx bx-home'></i> Dashboard</h1>
+        <p class="text-muted">Selamat datang di Sistem Informasi Pendataan Penduduk RW 01</p>
+      </div>
+      <div class="dashboard-actions">
+        <button class="btn btn-outline-primary btn-sm" onclick="refreshDashboard()">
+          <i class='bx bx-refresh'></i> Refresh
+        </button>
+        <small id="lastUpdate" class="text-muted ms-2"></small>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">
+      <div class="d-flex align-items-center justify-content-center">
+        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+        Memuat data dari database...
+      </div>
+    </div>
+    <div id="error-message" class="error" style="display: none;"></div>
+
+    <div class="cards">
+      <div class="card total" id="cardPenduduk">
+        <div class="card-icon"><i class='bx bx-group'></i></div>
+        <div class="card-content">
+          <h3>Total Penduduk</h3>
+          <span>0</span>
+        </div>
+      </div>
+      <div class="card family" id="cardKK">
+        <div class="card-icon"><i class='bx bx-home-heart'></i></div>
+        <div class="card-content">
+          <h3>Kartu Keluarga</h3>
+          <span>0</span>
+        </div>
+      </div>
+      <div class="card birth" id="cardLahir">
+        <div class="card-icon"><i class='bx bx-heart'></i></div>
+        <div class="card-content">
+          <h3>Penduduk Hidup</h3>
+          <span>0</span>
+        </div>
+      </div>
+      <div class="card death" id="cardMeninggal">
+        <div class="card-icon"><i class='bx bx-sad'></i></div>
+        <div class="card-content">
+          <h3>Penduduk Meninggal</h3>
+          <span>0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-section">
+      <h2><i class='bx bx-bar-chart-alt-2'></i> Statistik Data</h2>
+      <div class="charts">
+        <div class="chart-container">
+          <canvas id="chartGender"></canvas>
+        </div>
+        <div class="chart-container">
+          <canvas id="chartKematian"></canvas>
+        </div>
+        <div class="chart-container">
+          <canvas id="chartKelahiran"></canvas>
+        </div>
+        <div class="chart-container">
+          <canvas id="chartUsia"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="scripts/utils.js"></script>
+  <script src="scripts/firebase-config.js"></script>
+  <script src="scripts/dashboard-home.js"></script>
+  <script src="scripts/sidebar.js"></script>
+  <script src="scripts/firebase-aes.js"></script>
+</body>
+<footer style="text-align: center; font-size: 12px; padding: 20px 0; color: #888;">
+  &copy; 2025 Sistem Informasi Pendataan Warga RW 01. Parid Hadiansyah|21552011116.
+</footer>
+
+</html>

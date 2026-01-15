@@ -1,0 +1,83 @@
+.data-controls {
+    margin: 20px 0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  
+  #searchInput {
+    padding: 8px;
+    width: 250px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+  }
+  
+  #dataTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  
+  #dataTable thead {
+    background: #0d47a1;
+    color: #fff;
+  }
+  
+  #dataTable th, #dataTable td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+  }
+  /* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.pagination button,
+.pagination .dots {
+  min-width: 32px;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pagination button:hover {
+  background: #3498db;
+  color: #fff;
+  border-color: #3498db;
+}
+
+.pagination button.active {
+  background: #3498db;
+  color: #fff;
+  font-weight: bold;
+  border-color: #3498db;
+  cursor: default;
+}
+
+.pagination button:disabled {
+  background: #f2f2f2;
+  color: #aaa;
+  border-color: #eee;
+  cursor: not-allowed;
+}
+
+.pagination .dots {
+  border: none;
+  background: transparent;
+  cursor: default;
+}

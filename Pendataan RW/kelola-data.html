@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Data Penduduk</title>
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <link rel="stylesheet" href="styles/kelola-data.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+  <div class="sidebar open" id="sidebar">
+    <div class="logo-details">
+      <i class='bx bx-menu' id="btn"></i>
+    </div>
+    <ul class="nav-list">
+      <li><a href="dashboard.html"><i class='bx bx-grid-alt'></i><span class="links_name">Dashboard</span></a></li>
+      <li><a href="data-penduduk.html"><i class='bx bx-user'></i><span class="links_name">Data Penduduk</span></a></li>
+      <li class="submenu-toggle">
+        <a href="#"><i class='bx bx-folder'></i><span class="links_name">Kelola Penduduk</span><i class='bx bx-chevron-down dropdown-icon'></i></a>
+        <ul class="submenu">
+          <li><a href="kelola-data.html">Kelola Data</a></li>
+          <li><a href="pencatatan-kematian.html">Pencatatan Kematian</a></li>
+          <li><a href="pencatatan-kelahiran.html">Pencatatan Kelahiran</a></li>
+        </ul>
+      </li>
+      <li><a href="rekapsulasi.html"><i class='bx bx-pie-chart-alt'></i><span class="links_name">Rekapsulasi</span></a></li>
+      <li><a href="kelola-akses.html"><i class='bx bx-shield-quarter'></i><span class="links_name">Kelola Akses</span></a></li>
+      <li><a href="about-system.html"><i class='bx bx-info-circle'></i><span class="links_name">About System</span></a></li>
+      <li><a href="index.html"><i class='bx bx-log-out'></i><span class="links_name">Keluar</span></a></li>
+    </ul>
+  </div>
+
+  <section class="home-section">
+    <div class="page-header">
+      <div>
+        <h1><i class='bx bx-group'></i> Kelola Data Penduduk</h1>
+        <p class="text-muted">Kelola data penduduk RW 01 dengan mudah dan efisien</p>
+      </div>
+      <div class="user-info" id="userInfo" style="display: none;">
+        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 4px solid #0d47a1; min-width: 250px;">
+          <div style="font-size: 12px; color: #6c757d; margin-bottom: 5px;">Login sebagai:</div>
+          <div style="font-weight: 600; color: #0d47a1; margin-bottom: 5px;" id="roleDisplay">-</div>
+          <div style="font-size: 12px; color: #6c757d; line-height: 1.4;" id="accessInfo">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Input Data -->
+    <form id="formPenduduk" class="form-container">
+      <h3 class="form-title">
+        <i class='bx bx-edit'></i> 
+        Tambah/Edit Data Penduduk
+      </h3>
+      
+      <input type="hidden" id="id">
+      
+      <div class="form-grid">
+        <input type="text" id="nik" placeholder="NIK (16 digit)" required maxlength="16" class="form-input">
+        <input type="text" id="nama" placeholder="Nama Lengkap" required class="form-input">
+      </div>
+      
+      <div class="form-grid">
+        <input type="text" id="alamat" placeholder="Alamat" required class="form-input">
+        <input type="text" id="rt" placeholder="RT (contoh: 01)" required maxlength="3" class="form-input">
+      </div>
+      
+      <div class="form-grid">
+        <select id="status" required class="form-input">
+          <option value="">Pilih Status</option>
+          <option value="Hidup">Hidup</option>
+          <option value="Meninggal">Meninggal</option>
+          <option value="Pindah">Pindah</option>
+        </select>
+        <select id="jenisKelamin" required class="form-input">
+          <option value="">Pilih Jenis Kelamin</option>
+          <option value="Laki-laki">Laki-laki</option>
+          <option value="Perempuan">Perempuan</option>
+        </select>
+      </div>
+      
+      <div style="display: flex; gap: 15px; justify-content: flex-end;">
+        <button type="button" onclick="resetForm()" class="btn btn-secondary">
+          <i class='bx bx-x'></i> Reset
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <i class='bx bx-save'></i> Simpan
+        </button>
+      </div>
+    </form>
+
+    <!-- Tabel Data -->
+    <div class="table-container">
+      <div class="table-header">
+        <h3 class="table-title">
+          <i class='bx bx-table'></i> 
+          Data Penduduk
+        </h3>
+        <div id="dataStats" style="font-size: 14px; opacity: 0.9; margin-top: 8px;">
+          <i class='bx bx-loader-alt bx-spin'></i> Memuat statistik...
+        </div>
+      </div>
+      
+      <div style="padding: 25px;">
+        <div class="table-controls">
+          <input type="text" id="searchInput" placeholder="Cari nama atau NIK..." class="search-input" onkeyup="handleSearch()">
+          <button onclick="loadPenduduk()" class="btn btn-success">
+            <i class='bx bx-refresh'></i> Refresh
+          </button>
+          <button onclick="clearSearch()" class="btn btn-secondary" id="clearSearchBtn" style="display: none;">
+            <i class='bx bx-x'></i> Clear
+          </button>
+        </div>
+        
+        <div style="overflow-x: auto;">
+          <table id="tableKelola" class="data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIK</th>
+                <th>Nama</th>
+                <th>Jenis Kelamin</th>
+                <th>Alamat</th>
+                <th>RT</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="8" style="padding: 40px; text-align: center; color: #666;">
+                  <i class='bx bx-loader-alt bx-spin' style="font-size: 24px;"></i><br>
+                  Memuat data...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Load scripts in correct order -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="scripts/firebase-config.js"></script>
+  
+  <!-- Working inline script - keep this for now -->
+  <script>
+    console.log('=== KELOLA DATA - WORKING VERSION ===');
+    
+    let currentRole = '';
+    let userRt = '';
+    let pendudukData = [];
+    let currentPage = 1;
+    let pageSize = 10;
+    
+    // Global RT normalization function - used everywhere for consistency
+    function normalizeRT(rtValue) {
+      if (!rtValue) return '';
+      // Remove "RT" prefix (case insensitive), trim spaces
+      const cleaned = rtValue.toString().replace(/^rt\s*/i, '').trim();
+      // Extract only digits
+      const digits = cleaned.replace(/\D/g, '');
+      // Pad to 2 digits if we have digits, otherwise return cleaned string
+      return digits ? digits.padStart(2, '0') : cleaned;
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('DOM ready, initializing...');
+      
+      // Setup form submit
+      const form = document.getElementById('formPenduduk');
+      if (form) {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          savePenduduk();
+        });
+      }
+      
+      setTimeout(initApp, 1000);
+    });
+    
+    function initApp() {
+      firebase.auth().onAuthStateChanged(user => {
+        if (!user) {
+          window.location.href = 'index.html';
+          return;
+        }
+        
+        firebase.database().ref('users/' + user.uid).once('value').then(snapshot => {
+          const userData = snapshot.val();
+          currentRole = userData.role ? userData.role.toLowerCase() : '';
+          userRt = userData.rt || '';
+          
+          console.log('User role:', currentRole, 'RT:', userRt);
+          
+          // Update user info display
+          updateUserInfo();
+          
+          // Update form for RT users
+          const rtInput = document.getElementById('rt');
+          if (rtInput && currentRole === 'rt') {
+            rtInput.value = userRt;
+            rtInput.readOnly = true;
+            rtInput.style.backgroundColor = '#f8f9fa';
+          }
+          
+          loadData();
+        });
+      });
+    }
+    
+    function loadData() {
+      console.log('Loading data...');
+      
+      firebase.database().ref('penduduk').once('value').then(snapshot => {
+        pendudukData = [];
+        
+        let totalRecords = 0;
+        snapshot.forEach(child => {
+          totalRecords++;
+          const data = { id: child.key, ...child.val() };
+          
+          // Role-based filtering
+          if (currentRole === 'admin') {
+            // Admin dapat melihat semua data
+            pendudukData.push(data);
+          } else if (currentRole === 'rw') {
+            // RW dapat melihat semua data di RW-nya
+            pendudukData.push(data);
+          } else if (currentRole === 'rt') {
+            // RT hanya dapat melihat data di RT-nya sendiri
+            const dataRT = normalizeRT(data.rt);
+            const userRT = normalizeRT(userRt);
+            
+            console.log('Filter check:', { 
+              dataId: data.id, 
+              dataRTRaw: data.rt, 
+              dataRTNorm: dataRT, 
+              userRTRaw: userRt, 
+              userRTNorm: userRT,
+              match: dataRT === userRT 
+            });
+            
+            if (dataRT === userRT) {
+              pendudukData.push(data);
+            }
+          } else {
+            // Default: tidak ada akses
+            console.warn('Unknown role:', currentRole);
+          }
+        });
+        
+        console.log('Total records:', totalRecords);
+        console.log('Filtered records:', pendudukData.length);
+        
+        // Store original data for search functionality
+        originalData = [...pendudukData];
+        
+        // Update statistics
+        updateDataStats(totalRecords, pendudukData.length);
+        
+        renderTable();
+      });
+    }
+    
+    function renderTable() {
+      console.log('Rendering table...');
+      
+      const tableBody = document.querySelector('#tableKelola tbody');
+      if (!tableBody) {
+        console.error('Table body not found!');
+        return;
+      }
+      
+      tableBody.innerHTML = '';
+      
+      if (pendudukData.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;">Tidak ada data untuk RT ' + userRt + '</td></tr>';
+        return;
+      }
+      
+      // Calculate pagination
+      const start = (currentPage - 1) * pageSize;
+      const end = start + pageSize;
+      const displayData = pendudukData.slice(start, end);
+      
+      console.log('Rendering', displayData.length, 'rows');
+      
+      displayData.forEach((data, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${start + index + 1}</td>
+          <td>${data.nik || '-'}</td>
+          <td><strong>${data.nama || '-'}</strong></td>
+          <td>${data.jenisKelamin || '-'}</td>
+          <td>${data.alamat || '-'}</td>
+          <td><span style="font-weight: 600; color: #0d47a1;">RT ${data.rt || '-'}</span></td>
+          <td>
+            <span style="background: ${getStatusColor(data.status)}; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase;">
+              ${data.status || 'Hidup'}
+            </span>
+          </td>
+          <td>
+            <button onclick="editPenduduk('${data.id}')" style="padding: 6px 12px; margin: 0 2px; background: #28a745; color: white; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s ease;">
+              <i class='bx bx-edit'></i> Edit
+            </button>
+            <button onclick="hapusPenduduk('${data.id}', '${data.nama}')" style="padding: 6px 12px; margin: 0 2px; background: #dc3545; color: white; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s ease;">
+              <i class='bx bx-trash'></i> Hapus
+            </button>
+          </td>
+        `;
+        
+        tableBody.appendChild(row);
+      });
+      
+      console.log('Table rendered successfully');
+      
+      // Add summary row
+      if (pendudukData.length > 0) {
+        const infoRow = document.createElement('tr');
+        let summaryText = '';
+        
+        if (pendudukData.length > pageSize) {
+          summaryText = `Menampilkan ${Math.min(pageSize, displayData.length)} dari ${pendudukData.length} data`;
+        } else {
+          summaryText = `Total ${pendudukData.length} data`;
+        }
+        
+        if (currentRole === 'rt') {
+          summaryText += ` untuk RT ${userRt}`;
+        } else if (currentRole === 'rw') {
+          summaryText += ` di RW 01`;
+        } else if (currentRole === 'admin') {
+          summaryText += ` di seluruh RW 01`;
+        }
+        
+        // Check if search is active
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput && searchInput.value.trim() !== '') {
+          summaryText += ` (hasil pencarian: "${searchInput.value}")`;
+        }
+        
+        infoRow.innerHTML = `
+          <td colspan="8" style="text-align:center; padding:15px; background:#f8f9fa; font-weight:bold; border-top: 2px solid #0d47a1;">
+            📋 ${summaryText}
+          </td>
+        `;
+        tableBody.appendChild(infoRow);
+      }
+      
+      // Render pagination
+      renderPagination();
+    }
+    
+    function renderPagination() {
+      const totalPages = Math.ceil(pendudukData.length / pageSize);
+      
+      if (totalPages <= 1) {
+        // Remove pagination if exists
+        const existingPagination = document.getElementById('pagination');
+        if (existingPagination) {
+          existingPagination.remove();
+        }
+        return;
+      }
+      
+      let paginationContainer = document.getElementById('pagination');
+      if (!paginationContainer) {
+        paginationContainer = document.createElement('div');
+        paginationContainer.id = 'pagination';
+        paginationContainer.className = 'pagination';
+        
+        const tableContainer = document.querySelector('#tableKelola');
+        if (tableContainer && tableContainer.parentNode) {
+          tableContainer.parentNode.appendChild(paginationContainer);
+        }
+      }
+      
+      paginationContainer.innerHTML = '';
+      
+      // Create buttons container
+      const buttonsContainer = document.createElement('div');
+      buttonsContainer.style.cssText = 'display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center;';
+      
+      // Helper function to create pagination button
+      function createPaginationButton(text, page, isActive = false, isDisabled = false) {
+        const btn = document.createElement('button');
+        btn.innerHTML = text;
+        btn.className = `page-btn ${isActive ? 'active' : ''}`;
+        btn.disabled = isDisabled;
+        
+        if (!isDisabled && !isActive) {
+          btn.addEventListener('click', () => {
+            currentPage = page;
+            renderTable();
+          });
+        }
+        
+        return btn;
+      }
+      
+      // First page button (<<)
+      const firstBtn = createPaginationButton('&laquo;&laquo;', 1, false, currentPage === 1);
+      firstBtn.title = 'Halaman Pertama';
+      buttonsContainer.appendChild(firstBtn);
+      
+      // Previous page button (<)
+      const prevBtn = createPaginationButton('&laquo;', currentPage - 1, false, currentPage === 1);
+      prevBtn.title = 'Halaman Sebelumnya';
+      buttonsContainer.appendChild(prevBtn);
+      
+      // Calculate page range to show
+      let startPage = Math.max(1, currentPage - 2);
+      let endPage = Math.min(totalPages, currentPage + 2);
+      
+      // Adjust range if we're near the beginning or end
+      if (currentPage <= 3) {
+        endPage = Math.min(5, totalPages);
+      }
+      if (currentPage >= totalPages - 2) {
+        startPage = Math.max(1, totalPages - 4);
+      }
+      
+      // Show first page if not in range
+      if (startPage > 1) {
+        buttonsContainer.appendChild(createPaginationButton('1', 1));
+        if (startPage > 2) {
+          const dots = document.createElement('span');
+          dots.textContent = '...';
+          dots.className = 'pagination-dots';
+          buttonsContainer.appendChild(dots);
+        }
+      }
+      
+      // Page number buttons
+      for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = createPaginationButton(i.toString(), i, i === currentPage);
+        buttonsContainer.appendChild(pageBtn);
+      }
+      
+      // Show last page if not in range
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+          const dots = document.createElement('span');
+          dots.textContent = '...';
+          dots.className = 'pagination-dots';
+          buttonsContainer.appendChild(dots);
+        }
+        buttonsContainer.appendChild(createPaginationButton(totalPages.toString(), totalPages));
+      }
+      
+      // Next page button (>)
+      const nextBtn = createPaginationButton('&raquo;', currentPage + 1, false, currentPage === totalPages);
+      nextBtn.title = 'Halaman Selanjutnya';
+      buttonsContainer.appendChild(nextBtn);
+      
+      // Last page button (>>)
+      const lastBtn = createPaginationButton('&raquo;&raquo;', totalPages, false, currentPage === totalPages);
+      lastBtn.title = 'Halaman Terakhir';
+      buttonsContainer.appendChild(lastBtn);
+      
+      // Add buttons container to pagination
+      paginationContainer.appendChild(buttonsContainer);
+      
+      // Add page info
+      const pageInfo = document.createElement('div');
+      pageInfo.className = 'page-info';
+      pageInfo.innerHTML = `Halaman ${currentPage} dari ${totalPages} (${pendudukData.length} total data)`;
+      paginationContainer.appendChild(pageInfo);
+    }
+    
+    function getStatusColor(status) {
+      const colors = {
+        'hidup': '#28a745',
+        'meninggal': '#dc3545', 
+        'pindah': '#ffc107'
+      };
+      return colors[(status || 'hidup').toLowerCase()] || '#6c757d';
+    }
+    
+    // Global functions
+    function loadPenduduk() {
+      console.log('Manual refresh');
+      loadData();
+    }
+    
+    function resetForm() {
+      const form = document.getElementById('formPenduduk');
+      if (form) {
+        form.reset();
+        document.getElementById('id').value = '';
+        
+        const rtInput = document.getElementById('rt');
+        if (currentRole === 'rt' && rtInput) {
+          rtInput.value = userRt;
+          rtInput.readOnly = true;
+          rtInput.style.backgroundColor = '#f8f9fa';
+          rtInput.style.cursor = 'not-allowed';
+        } else if (rtInput) {
+          // Unlock for admin/rw
+          rtInput.readOnly = false;
+          rtInput.style.backgroundColor = '';
+          rtInput.style.cursor = '';
+        }
+        
+        // Reset button text
+        const submitBtn = document.querySelector('#formPenduduk button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.innerHTML = '<i class="bx bx-save"></i> Simpan';
+        }
+      }
+    }
+    
+    function savePenduduk() {
+      // Get form values
+      const id = document.getElementById('id').value;
+      const nik = document.getElementById('nik').value.trim();
+      const nama = document.getElementById('nama').value.trim();
+      const alamat = document.getElementById('alamat').value.trim();
+      const rt = document.getElementById('rt').value.trim();
+      const status = document.getElementById('status').value;
+      const jenisKelamin = document.getElementById('jenisKelamin').value;
+      
+      // Validation
+      if (!nik || !nama || !alamat || !rt || !status || !jenisKelamin) {
+        showNotification('❌ Semua field harus diisi!', 'error');
+        return;
+      }
+      
+      if (nik.length !== 16) {
+        showNotification('❌ NIK harus 16 digit!', 'error');
+        return;
+      }
+      
+      // Check RT permission with normalization
+      if (currentRole === 'rt') {
+        const normalizedInputRT = normalizeRT(rt);
+        const normalizedUserRT = normalizeRT(userRt);
+        
+        console.log('Save RT Check:', { 
+          inputRTRaw: rt, 
+          inputRTNorm: normalizedInputRT, 
+          userRTRaw: userRt, 
+          userRTNorm: normalizedUserRT,
+          match: normalizedInputRT === normalizedUserRT
+        });
+        
+        if (normalizedInputRT !== normalizedUserRT) {
+          showNotification('❌ Anda hanya bisa mengelola data RT ' + userRt + '. Data ini untuk RT ' + rt, 'error');
+          return;
+        }
+      }
+      
+      // Prepare data
+      const pendudukData = {
+        nik: nik,
+        nama: nama,
+        alamat: alamat,
+        rt: rt,
+        status: status,
+        jenisKelamin: jenisKelamin,
+        updatedAt: new Date().toISOString(),
+        updatedBy: firebase.auth().currentUser.email
+      };
+      
+      // Save or update
+      if (id) {
+        // Update existing
+        showNotification('Mengupdate data...', 'info');
+        firebase.database().ref('penduduk/' + id).update(pendudukData)
+          .then(() => {
+            showNotification('✅ Data berhasil diupdate!', 'success');
+            resetForm();
+          })
+          .catch(error => {
+            console.error('Error updating:', error);
+            showNotification('❌ Gagal update data: ' + error.message, 'error');
+          });
+      } else {
+        // Create new
+        pendudukData.createdAt = new Date().toISOString();
+        pendudukData.createdBy = firebase.auth().currentUser.email;
+        
+        showNotification('Menyimpan data...', 'info');
+        firebase.database().ref('penduduk').push(pendudukData)
+          .then(() => {
+            showNotification('✅ Data berhasil disimpan!', 'success');
+            resetForm();
+          })
+          .catch(error => {
+            console.error('Error saving:', error);
+            showNotification('❌ Gagal menyimpan data: ' + error.message, 'error');
+          });
+      }
+    }
+    
+    function showNotification(message, type = 'info') {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 9999;
+        max-width: 400px;
+        animation: slideInRight 0.3s ease-out;
+        font-weight: 500;
+      `;
+      
+      // Set color based on type
+      const colors = {
+        'success': { bg: '#d4edda', text: '#155724', border: '#c3e6cb' },
+        'error': { bg: '#f8d7da', text: '#721c24', border: '#f5c6cb' },
+        'warning': { bg: '#fff3cd', text: '#856404', border: '#ffeaa7' },
+        'info': { bg: '#d1ecf1', text: '#0c5460', border: '#bee5eb' }
+      };
+      
+      const color = colors[type] || colors.info;
+      notification.style.backgroundColor = color.bg;
+      notification.style.color = color.text;
+      notification.style.border = `1px solid ${color.border}`;
+      
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      // Auto remove after 3 seconds
+      setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease-out';
+        setTimeout(() => notification.remove(), 300);
+      }, 3000);
+    }
+    
+    function editPenduduk(id) {
+      console.log('Editing record:', id);
+      
+      // Find the data
+      const data = pendudukData.find(item => item.id === id);
+      if (!data) {
+        alert('❌ Data tidak ditemukan!');
+        return;
+      }
+      
+      // Check if RT user can edit this data
+      if (currentRole === 'rt') {
+        const dataRT = normalizeRT(data.rt);
+        const userRT = normalizeRT(userRt);
+        
+        console.log('Edit RT Check:', { 
+          dataId: id,
+          dataRTRaw: data.rt, 
+          dataRTNorm: dataRT, 
+          userRTRaw: userRt, 
+          userRTNorm: userRT,
+          match: dataRT === userRT
+        });
+        
+        if (dataRT !== userRT) {
+          showNotification('❌ Anda hanya bisa mengedit data RT ' + userRt + ' (data ini RT ' + data.rt + ')', 'error');
+          return;
+        }
+      }
+      
+      // Fill form with data
+      document.getElementById('id').value = id;
+      document.getElementById('nik').value = data.nik || '';
+      document.getElementById('nama').value = data.nama || '';
+      document.getElementById('alamat').value = data.alamat || '';
+      document.getElementById('rt').value = data.rt || '';
+      document.getElementById('status').value = data.status || 'Hidup';
+      document.getElementById('jenisKelamin').value = data.jenisKelamin || '';
+      
+      // Lock RT field for RT users
+      const rtInput = document.getElementById('rt');
+      if (currentRole === 'rt' && rtInput) {
+        rtInput.readOnly = true;
+        rtInput.style.backgroundColor = '#f8f9fa';
+        rtInput.style.cursor = 'not-allowed';
+      }
+      
+      // Scroll to form
+      document.getElementById('formPenduduk').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      
+      // Change button text
+      const submitBtn = document.querySelector('#formPenduduk button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.innerHTML = '<i class="bx bx-save"></i> Update Data';
+      }
+      
+      // Show notification
+      showNotification('Mode edit: Ubah data dan klik Update', 'info');
+    }
+    
+    function hapusPenduduk(id, nama) {
+      // Find the data to check RT
+      const data = pendudukData.find(item => item.id === id);
+      
+      // Check if RT user can delete this data
+      if (currentRole === 'rt' && data) {
+        const dataRT = normalizeRT(data.rt);
+        const userRT = normalizeRT(userRt);
+        
+        console.log('Delete RT Check:', { 
+          dataId: id,
+          dataRTRaw: data.rt, 
+          dataRTNorm: dataRT, 
+          userRTRaw: userRt, 
+          userRTNorm: userRT,
+          match: dataRT === userRT
+        });
+        
+        if (dataRT !== userRT) {
+          showNotification('❌ Anda hanya bisa menghapus data RT ' + userRt + ' (data ini RT ' + data.rt + ')', 'error');
+          return;
+        }
+      }
+      
+      if (confirm('⚠️ Yakin ingin menghapus data "' + nama + '"?\n\nData yang dihapus tidak dapat dikembalikan!')) {
+        // Show loading
+        showNotification('Menghapus data...', 'info');
+        
+        // Delete from Firebase
+        firebase.database().ref('penduduk/' + id).remove()
+          .then(() => {
+            showNotification('✅ Data "' + nama + '" berhasil dihapus!', 'success');
+            // Data will auto-refresh from Firebase listener
+          })
+          .catch(error => {
+            console.error('Error deleting:', error);
+            showNotification('❌ Gagal menghapus data: ' + error.message, 'error');
+          });
+      }
+    }
+    
+    function updateUserInfo() {
+      const userInfo = document.getElementById('userInfo');
+      const roleDisplay = document.getElementById('roleDisplay');
+      const accessInfo = document.getElementById('accessInfo');
+      
+      if (userInfo && roleDisplay && accessInfo) {
+        let roleText = '';
+        let accessText = '';
+        
+        switch(currentRole) {
+          case 'admin':
+            roleText = '👑 Administrator';
+            accessText = 'Akses penuh ke semua data dan fitur';
+            break;
+          case 'rw':
+            roleText = '🏘️ Rukun Warga (RW)';
+            accessText = 'Dapat melihat dan mengelola semua data penduduk';
+            break;
+          case 'rt':
+            roleText = `🏠 Rukun Tetangga (RT ${userRt})`;
+            accessText = `Hanya dapat mengelola data penduduk RT ${userRt}`;
+            break;
+          default:
+            roleText = '❓ Role Tidak Dikenal';
+            accessText = 'Hubungi administrator untuk bantuan';
+        }
+        
+        roleDisplay.textContent = roleText;
+        accessInfo.textContent = accessText;
+        userInfo.style.display = 'block';
+      }
+    }
+    
+    function updateDataStats(totalRecords, filteredRecords) {
+      const dataStats = document.getElementById('dataStats');
+      if (dataStats) {
+        let statsText = '';
+        
+        if (currentRole === 'admin') {
+          statsText = `📊 Total ${filteredRecords} data penduduk di seluruh RW 01`;
+        } else if (currentRole === 'rw') {
+          statsText = `📊 Total ${filteredRecords} data penduduk di RW 01`;
+        } else if (currentRole === 'rt') {
+          statsText = `📊 Total ${filteredRecords} data penduduk di RT ${userRt}`;
+          if (totalRecords > filteredRecords) {
+            statsText += ` (dari ${totalRecords} total data)`;
+          }
+        } else {
+          statsText = `📊 ${filteredRecords} data tersedia`;
+        }
+        
+        dataStats.innerHTML = statsText;
+      }
+    }
+    
+    let originalData = [];
+    
+    function handleSearch() {
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      
+      if (searchTerm === '') {
+        // Reset to original data
+        pendudukData = [...originalData];
+        if (clearBtn) clearBtn.style.display = 'none';
+      } else {
+        // Filter data based on search term
+        pendudukData = originalData.filter(item => {
+          const nama = (item.nama || '').toLowerCase();
+          const nik = (item.nik || '').toLowerCase();
+          const alamat = (item.alamat || '').toLowerCase();
+          
+          return nama.includes(searchTerm) || 
+                 nik.includes(searchTerm) || 
+                 alamat.includes(searchTerm);
+        });
+        if (clearBtn) clearBtn.style.display = 'inline-flex';
+      }
+      
+      currentPage = 1; 
+      renderTable();
+    }
+    
+    function clearSearch() {
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      
+      searchInput.value = '';
+      pendudukData = [...originalData];
+      clearBtn.style.display = 'none';
+      currentPage = 1;
+      renderTable();
+    }
+    
+    console.log('=== SCRIPT READY ===');
+  </script>
+  
+  <style>
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideOutRight {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+  </style>
+  
+  <script src="scripts/sidebar.js"></script>
+
+</body>
+<footer style="text-align: center; font-size: 12px; padding: 20px 0; color: #888;">
+  &copy; 2025 Sistem Informasi Pendataan Warga RW 01. Parid Hadiansyah|21552011116.
+</footer>
+</html>
